@@ -1,5 +1,5 @@
 import requests
-from ..prompts import CLEANUP_SYSTEM_PROMPT
+from ..prompts import CLEANUP_SYSTEM_PROMPT, with_vocab_hint
 
 
 class OllamaCleanup:
@@ -12,13 +12,13 @@ class OllamaCleanup:
     def __init__(self, model="llama3.2", host="http://localhost:11434"):
         self.model, self.host = model, host
 
-    def clean(self, text: str) -> str:
+    def clean(self, text: str, vocab_hint: str = "") -> str:
         if not text.strip():
             return text
         r = requests.post(
             f"{self.host}/api/generate",
             json={"model": self.model, "system": CLEANUP_SYSTEM_PROMPT,
-                  "prompt": text, "stream": False},
+                  "prompt": with_vocab_hint(text, vocab_hint), "stream": False},
             timeout=120,
         )
         r.raise_for_status()

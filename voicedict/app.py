@@ -1,7 +1,7 @@
-import sys, threading, logging
+import os, sys, threading, logging
 from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QAction
-from . import config
+from . import config, vocab
 from .audio import AudioRecorder
 from .inject import Injector
 from .trigger import MiddleMouseTrigger
@@ -50,6 +50,10 @@ def main():
         mm.triggered.connect(lambda on: (_toggle_mm(on)))
         menu.addAction(mm)
         menu.addSeparator()
+        v = QAction("Open my vocabulary…", menu)
+        v.triggered.connect(_open_vocab)
+        menu.addAction(v)
+        menu.addSeparator()
         q = QAction("Quit VoiceDict", menu)
         q.triggered.connect(app.quit)
         menu.addAction(q)
@@ -62,6 +66,14 @@ def main():
         cfg["trigger"]["middle_mouse"]["enabled"] = on
         config.save(cfg)
         trigger.set_enabled(on)
+
+    def _open_vocab():
+        # Plain text, one word per line: auto-learned words get a "\tcount" suffix;
+        # a bare word you type yourself is pinned and always used as a hint.
+        if not vocab.VOCAB_PATH.exists():
+            vocab.VOCAB_PATH.parent.mkdir(parents=True, exist_ok=True)
+            vocab.VOCAB_PATH.write_text("", encoding="utf-8")
+        os.startfile(str(vocab.VOCAB_PATH))
 
     widget = FloatingWidget(cfg, build_menu)
     tray = Tray(build_menu, on_toggle_widget=lambda: widget.setVisible(not widget.isVisible()))

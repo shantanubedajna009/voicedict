@@ -11,8 +11,9 @@ dist/
 venv/
 env/
 
-# VoiceDict runtime data (generated, user-specific, or large)
+# VoiceDict runtime data (generated, user-specific, or large — includes learned vocabulary)
 config.toml
+vocab.txt
 models/
 logs/
 *.reg

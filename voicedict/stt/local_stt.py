@@ -66,11 +66,11 @@ class LocalSTT:
         return WhisperModel(self._name, device=device, compute_type=compute,
                             download_root=str(MODELS_DIR), local_files_only=local_files_only)
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, vocab_hint: str = "") -> str:
         if audio.size == 0:
             return ""
         try:
-            return self._run(audio)
+            return self._run(audio, vocab_hint)
         except RuntimeError as e:
             msg = str(e).lower()
             if self._device != "cpu" and any(k in msg for k in ("cublas", "cuda", "cudnn")):
@@ -81,12 +81,13 @@ class LocalSTT:
                 logging.warning("CUDA/cuBLAS unavailable at inference; switching to CPU int8")
                 self.model = self._load("cpu", "int8", local_files_only=True)
                 self._device, self._compute = "cpu", "int8"
-                return self._run(audio)
+                return self._run(audio, vocab_hint)
             raise
 
-    def _run(self, audio: np.ndarray) -> str:
+    def _run(self, audio: np.ndarray, vocab_hint: str = "") -> str:
         segments, _ = self.model.transcribe(
             audio, language="en", vad_filter=True, beam_size=self._beam,
             condition_on_previous_text=False,   # fewer hallucination loops on short clips
+            hotwords=vocab_hint or None,   # bias decoding toward the user's known vocabulary
         )
         return " ".join(s.text.strip() for s in segments).strip()

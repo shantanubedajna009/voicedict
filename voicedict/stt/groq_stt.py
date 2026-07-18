@@ -25,15 +25,18 @@ class GroqSTT:
         self.key = keyring.get_password("voicedict", "groq")
         self.model = model
 
-    def transcribe(self, audio) -> str:
+    def transcribe(self, audio, vocab_hint: str = "") -> str:
         if audio is None or getattr(audio, "size", 0) == 0:
             return ""
+        data = {"model": self.model, "language": "en",
+                "response_format": "json", "temperature": "0"}
+        if vocab_hint:
+            data["prompt"] = vocab_hint   # biases spelling toward known vocabulary
         r = requests.post(
             self.URL,
             headers={"Authorization": f"Bearer {self.key}"},
             files={"file": ("audio.wav", _wav_bytes(audio), "audio/wav")},
-            data={"model": self.model, "language": "en",
-                  "response_format": "json", "temperature": "0"},
+            data=data,
             timeout=60,
         )
         r.raise_for_status()

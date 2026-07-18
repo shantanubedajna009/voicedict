@@ -1,6 +1,7 @@
 import logging
 from enum import Enum
 from PySide6.QtCore import QObject, Signal, QRunnable, QThreadPool, QTimer
+from . import vocab
 
 
 class State(str, Enum):
@@ -27,16 +28,21 @@ class _Worker(QRunnable):
 
     def run(self):
         try:
-            raw = self.stt.transcribe(self.audio)
+            hint = vocab.hint()   # small, frequency-ranked vocabulary; biases both stages
+            raw = self.stt.transcribe(self.audio, vocab_hint=hint)
             if not raw.strip():
                 self.signals.done.emit("")
                 return
             self.signals.stage.emit("cleaning")   # STT done → now LLM cleanup
             try:
-                text = self.cleanup.clean(raw)
+                text = self.cleanup.clean(raw, vocab_hint=hint)
             except Exception:
                 logging.exception("cleanup failed; pasting raw")
                 text = raw
+            try:
+                vocab.record(text)   # passively learn recurring proper nouns/jargon
+            except Exception:
+                logging.debug("vocab record failed", exc_info=True)
             self.signals.done.emit(text)
         except Exception as e:
             logging.exception("stt failed")
