@@ -1,0 +1,6 @@
+# NVIDIA GPU acceleration for faster-whisper (CUDA 12), installed into the venv.
+# Install these IN ADDITION to requirements.txt if you have an NVIDIA GPU.
+# All three are required together: cuBLAS will not load without the CUDA runtime (cudart).
+nvidia-cublas-cu12
+nvidia-cudnn-cu12
+nvidia-cuda-runtime-cu12

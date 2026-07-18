@@ -1,0 +1,15 @@
+# Core (needed for the default setup: local Whisper + no cleanup)
+PySide6>=6.8,<6.10
+faster-whisper>=1.1.0
+sounddevice>=0.5
+soundfile>=0.12
+numpy>=1.26
+pynput>=1.7,<1.9
+tomli-w>=1.0
+requests>=2.31
+
+# Optional backends — safe to keep installed; only used if you enable them in config.toml:
+boto3>=1.35        # [cleanup] provider = "bedrock" (AWS)
+keyring>=25        # [stt] provider = "groq" (stores the API key in your OS keyring)
+
+# For NVIDIA GPU acceleration, also: pip install -r requirements-gpu.txt

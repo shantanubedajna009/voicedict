@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voicedict"
+version = "0.1.0"
+description = "Mouse-only, system-wide voice dictation for Windows — local Whisper plus optional LLM cleanup."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = ["dictation", "speech-to-text", "whisper", "voice", "accessibility", "windows"]
+dependencies = [
+    "PySide6>=6.8,<6.10",
+    "faster-whisper>=1.1.0",
+    "sounddevice>=0.5",
+    "soundfile>=0.12",
+    "numpy>=1.26",
+    "pynput>=1.7,<1.9",
+    "tomli-w>=1.0",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+bedrock = ["boto3>=1.35"]
+groq = ["keyring>=25"]
+gpu = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12", "nvidia-cuda-runtime-cu12"]
+
+[project.gui-scripts]
+voicedict = "voicedict.app:main"
+
+[tool.setuptools.packages.find]
+include = ["voicedict*"]

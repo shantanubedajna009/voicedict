@@ -1,0 +1,39 @@
+# Example configuration. VoiceDict generates config.toml automatically on first run;
+# copy this over it to customize, or just edit the generated one. Location:
+# %VOICEDICT_HOME% if set, otherwise ~/.voicedict/config.toml
+
+[stt]
+provider = "local"          # local | groq
+
+[stt.local]
+model = "distil-large-v3"   # distil-large-v3 (accurate) | distil-small.en | base.en (faster)
+device = "auto"             # auto | cuda | cpu
+compute = "int8"            # int8 (smallest) | int8_float16 | float16 (GPU)
+beam = 5                    # 1 = fastest, 5 = a bit more accurate
+
+[cleanup]
+provider = "none"           # none (paste raw) | ollama (local) | bedrock (AWS)
+model = "us.amazon.nova-lite-v1:0"   # used only when provider = "bedrock"
+
+[aws]
+region = "us-east-1"        # used only when provider = "bedrock"
+
+[trigger.middle_mouse]
+enabled = true              # middle-click toggles recording
+suppress = false            # true = block the OS middle-click while active (advanced)
+
+[audio]
+device = "default"          # input device index, or "default"
+max_seconds = 120
+
+[inject]
+auto_paste = true           # paste automatically, vs. leave text on the clipboard
+restore_clipboard = true    # restore the previous clipboard after pasting
+
+[feedback]
+sound = false               # beep on start/done/error
+
+[widget]
+show = true                 # translucent status pill in a screen corner
+x = 99999                   # 99999 = auto-place bottom-right on first run
+y = 99999
